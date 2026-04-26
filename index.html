@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleep DNA - Sleep Wellness Tracker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #717660;
+            --secondary: #8b9478;
+            --light: #e8eae2;
+            --lighter: #f5f6f1;
+            --dark: #3d3d3d;
+            --accent: #a39e84;
+            --green: #717660;
+            --earth-brown: #8b7355;
+            --earth-green: #7a9b6f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f6f1 0%, #ede8de 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(113, 118, 96, 0.1);
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #717660 0%, #8b9478 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(113, 118, 96, 0.2);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            color: var(--secondary);
+            font-size: 1.1em;
+            font-weight: 300;
+            font-style: italic;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(113, 118, 96, 0.08);
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            border: 2px solid var(--accent);
+            background: transparent;
+            color: var(--primary);
+            cursor: pointer;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-tab:hover {
+            background: var(--light);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(113, 118, 96, 0.12);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 2em;
+            font-weight: 400;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 15px;
+        }
+
+        h3 {
+            color: var(--secondary);
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--light);
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #fafaf8;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(196, 165, 123, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, #f5f6f1 0%, #ede8de 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid var(--light);
+            text-align: center;
+        }
+
+        .dashboard-card h3 {
+            color: var(--primary);
+            font-size: 0.9em;
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+
+        .score-label {
+            color: var(--secondary);
+            font-size: 0.9em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #7a5f48;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 115, 85, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #b89968;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(196, 165, 123, 0.3);
+        }
+
+        .btn-success {
+            background: var(--green);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #6a8b5f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(122, 155, 111, 0.3);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .tip-card {
+            background: linear-gradient(135deg, #f5f6f1 0%, #ede8de 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .tip-card h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .tip-card p {
+            color: var(--dark);
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        tr:hover {
+            background: #fafaf8;
+        }
+
+        .dream-entry {
+            background: linear-gradient(135deg, #f5f6f1 0%, #ede8de 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .gratitude-list {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 2px solid var(--light);
+        }
+
+        .gratitude-item {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: var(--dark);
+        }
+
+        .gratitude-item:before {
+            content: "★";
+            position: absolute;
+            left: 0;
+            color: var(--accent);;
+            font-size: 1.2em;
+        }
+
+        .success-message {
+            background: rgba(122, 155, 111, 0.1);
+            border: 2px solid var(--green);
+            color: var(--green);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .date-display {
+            color: var(--secondary);
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .hygiene-checklist {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-group:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--light);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--green));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .nav-tabs, .button-group {
+                display: none;
+            }
+            .content {
+                box-shadow: none;
+                padding: 20px;
+            }
+        }
+
+        .info-box {
+            background: rgba(122, 155, 111, 0.08);
+            border-left: 4px solid var(--green);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .danger-zone {
+            background: rgba(255, 107, 107, 0.08);
+            border-left: 4px solid #ff6b6b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">🌙</div>
+            </div>
+            <h1>Sleep DNA</h1>
+            <p class="tagline">Sleep Wellness & Dream Journal</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="showTab('hygiene')">✨ Sleep Hygiene</button>
+            <button class="nav-tab" onclick="showTab('tips')">💡 Sleep Tips</button>
+            <button class="nav-tab" onclick="showTab('overthinkers')">🧠 For Overthinkers</button>
+            <button class="nav-tab" onclick="showTab('earlyrisers')">🌅 Early Risers</button>
+            <button class="nav-tab" onclick="showTab('challenges')">🎯 Targeted Help</button>
+            <button class="nav-tab" onclick="showTab('dreams')">✍️ Dream Journal</button>
+            <button class="nav-tab" onclick="showTab('gratitude')">🙏 Gratitude</button>
+        </div>
+
+        <div class="content">
+            <!-- DASHBOARD TAB -->
+            <div id="dashboard" class="tab-content active">
+                <h2>📊 Sleep Dashboard</h2>
+                <div class="date-display" id="dateDisplay"></div>
+
+                <div class="success-message" id="successMessage">
+                    ✓ Data saved successfully!
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>Sleep Score</h3>
+                        <div class="score-display" id="scoreDisplay">--</div>
+                        <input type="number" id="sleepScore" min="1" max="10" placeholder="1-10" style="text-align: center;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="scoreProgress"></div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Sleep Hours</h3>
+                        <div class="score-display" id="hoursDisplay">--</div>
+                        <input type="number" id="sleepHours" min="0" max="12" step="0.5" placeholder="hours" style="text-align: center;">
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Wake-ups</h3>
+                        <div class="score-display" id="wakingsDisplay">--</div>
+                        <input type="number" id="wakeUps" min="0" max="10" placeholder="times" style="text-align: center;">
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Sleep Quality</h3>
+                        <select id="sleepQuality" style="text-align: center;">
+                            <option value="">-- Select --</option>
+                            <option value="Very Restful">Very Restful 😴</option>
+                            <option value="Restful">Restful 😌</option>
+                            <option value="Fair">Fair 😐</option>
+                            <option value="Restless">Restless 😕</option>
+                            <option value="Very Restless">Very Restless 😫</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Today's Notes</h3>
+                <textarea id="dailyNotes" placeholder="How did you feel? What did you notice? What do you want to do differently tomorrow?"></textarea>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="saveDashboard()">💾 Save</button>
+                    <button class="btn-secondary" onclick="exportPDF()">📥 Export as PDF</button>
+                    <button class="btn-success" onclick="clearData()">🔄 Clear Data</button>
+                </div>
+            </div>
+
+            <!-- HYGIENE TAB -->
+            <div id="hygiene" class="tab-content">
+                <h2>✨ Sleep Hygiene Checklist</h2>
+                <div class="info-box">
+                    💡 Follow these guidelines daily to improve your sleep quality
+                </div>
+
+                <h3>⏰ Rhythm & Routine</h3>
+                <div class="hygiene-checklist">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene1">
+                        <label for="hygiene1">I go to bed at the same time</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene2">
+                        <label for="hygiene2">I wake up at the same time</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene3">
+                        <label for="hygiene3">I spent 10-20 min outside</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene4">
+                        <label for="hygiene4">I had at least 30 min of movement</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene5">
+                        <label for="hygiene5">I drank 1 glass of water after waking</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene6">
+                        <label for="hygiene6">I wake up with an alarm/wake up light</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene7">
+                        <label for="hygiene7">I did not snooze this morning</label>
+                    </div>
+                </div>
+
+                <h3>☕ Food & Drinks</h3>
+                <div class="hygiene-checklist">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene8">
+                        <label for="hygiene8">No coffee after 2 PM</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene9">
+                        <label for="hygiene9">No energy drinks/caffeine after 2 PM</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene10">
+                        <label for="hygiene10">No heavy/fatty meals after 8 PM</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene11">
+                        <label for="hygiene11">No sweets before bed</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene12">
+                        <label for="hygiene12">I drank at least 2 liters of water</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene13">
+                        <label for="hygiene13">I ate at regular times</label>
+                    </div>
+                </div>
+
+                <h3>🌙 Evening Routine (2-3 hours before bed)</h3>
+                <div class="hygiene-checklist">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene_evening1">
+                        <label for="hygiene_evening1">No screens (phone, TV, laptop)</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene_evening2">
+                        <label for="hygiene_evening2">Dimmed the lights</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene_evening3">
+                        <label for="hygiene_evening3">Played calming sounds/music</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene_evening4">
+                        <label for="hygiene_evening4">Drank warm milk/tea</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene_evening5">
+                        <label for="hygiene_evening5">Did meditation/stretching</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene_evening6">
+                        <label for="hygiene_evening6">Wrote in thought journal</label>
+                    </div>
+                </div>
+
+                <h3>🧠 Mental Health</h3>
+                <div class="hygiene-checklist">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene14">
+                        <label for="hygiene14">I had a worry time during the day</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene15">
+                        <label for="hygiene15">I took enough breaks</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene16">
+                        <label for="hygiene16">I took a power nap (5-20 min)</label>
+                    </div>
+                </div>
+
+                <h3>🛏️ Bedroom Setup</h3>
+                <div class="hygiene-checklist">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene18">
+                        <label for="hygiene18">No TV/iPad/Phone in bedroom</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene19">
+                        <label for="hygiene19">Bedroom temperature 15-18°C</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene20">
+                        <label for="hygiene20">Bedroom is well ventilated</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene21">
+                        <label for="hygiene21">Bedroom is clean and organized</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene22">
+                        <label for="hygiene22">Good mattress/blanket/pillows</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene23">
+                        <label for="hygiene23">Clothes laid out for tomorrow</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hygiene24">
+                        <label for="hygiene24">No drugs/sleeping pills</label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="saveHygiene()">💾 Save</button>
+                </div>
+            </div>
+
+            <!-- SLEEP TIPS TAB -->
+            
+                <div id="tips" class="tab-content">
+                    <h2>💡 Sleep Tips & Science</h2>
+                    <p style="color: #717660; font-style: italic; margin-bottom: 20px;">
+                        Evidence-based strategies from Mark Schadenberg, Sleep Expert
+                    </p>
+                    
+                    <h3>🧠 Why Sleep Matters</h3>
+                    <div style="background: #f5f6f1; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                        <p><strong>Sleep Restores Your Body:</strong> During sleep, your body repairs tissues, replenishes energy, processes memory, and manages stress hormones.</p>
+                        <p><strong>Sleep Improves Metabolism:</strong> Quality sleep produces growth hormone, which stimulates fat burning and prevents cortisol buildup.</p>
+                        <p><strong>Sleep Cleans Your Brain:</strong> Your brain processes daily information and removes waste products to stay healthy.</p>
+                    </div>
+                    
+                    <h3>🌙 Sleep Phases (90-min cycles)</h3>
+                    <div style="margin-bottom: 20px;">
+                        <p><strong>Phase 1 - Dozing (5-10 min):</strong> Transition between awake and sleep</p>
+                        <p><strong>Phase 2 - Light Sleep:</strong> Heart rate drops, body temperature decreases, preparation for deep sleep</p>
+                        <p><strong>Phase 3 - Deep Sleep:</strong> Most restorative phase where cell renewal and muscle recovery happen</p>
+                        <p><strong>REM Sleep (Dream Sleep):</strong> Brain is active, most vivid dreams occur. Critical for memory and emotional processing</p>
+                    </div>
+                    
+                    <h3>⏱️ The 20/20/20 Evening Routine</h3>
+                    <p style="color: #717660; font-weight: bold;">One hour before bed - Structure your evening perfectly:</p>
+                    <div style="background: #f5f6f1; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <p><strong>🕐 First 20 min - Close Your Day</strong></p>
+                        <ul style="margin: 10px 0;">
+                            <li>Finish all tasks and to-do's</li>
+                            <li>Dim your lights gradually</li>
+                            <li>No more eating</li>
+                            <li>Prepare clothes for tomorrow</li>
+                        </ul>
+                        
+                        <p style="margin-top: 15px;"><strong>🛁 Second 20 min - Personal Care (VERY IMPORTANT!)</strong></p>
+                        <ul style="margin: 10px 0;">
+                            <li>Warm shower or bath (NOT cold!)</li>
+                            <li>Face care routine</li>
+                            <li>Brush teeth</li>
+                            <li>Put on pajamas</li>
+                            <li>This is YOUR ritual time</li>
+                        </ul>
+                        
+                        <p style="margin-top: 15px;"><strong>🧘 Third 20 min - Rest in Bed</strong></p>
+                        <ul style="margin: 10px 0;">
+                            <li>4-7-8 Breathing technique</li>
+                            <li>Meditation or body scan</li>
+                            <li>Calm your mind</li>
+                            <li>Prepare for sleep</li>
+                        </ul>
+                    </div>
+                    
+                    <h3>☕ What to Avoid</h3>
+                    <div style="margin-bottom: 20px;">
+                        <p><strong>❌ Blue Light:</strong> Screens suppress melatonin production. No phones/tablets 1 hour before bed.</p>
+                        <p><strong>❌ Caffeine:</strong> Stop after 2 PM. Caffeine stays in your system 6-8 hours and disrupts sleep quality.</p>
+                        <p><strong>❌ Alcohol:</strong> Reduces deep sleep and REM sleep quality. Avoid 2+ hours before bed.</p>
+                        <p><strong>❌ Heavy Meals:</strong> No eating 2 hours before bed. Your body can't rest while digesting.</p>
+                        <p><strong>❌ Late Workouts:</strong> Exercise in the morning/afternoon, not evening (raises cortisol).</p>
+                    </div>
+                    
+                    <h3>✅ What to Do</h3>
+                    <div style="background: #f5f6f1; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                        <p><strong>✅ Get Daylight:</strong> Morning sunlight resets your circadian rhythm and signals your body it's day.</p>
+                        <p><strong>✅ Move Your Body:</strong> Morning movement lowers stress and improves sleep at night.</p>
+                        <p><strong>✅ Cool Bedroom:</strong> Ideal temperature is 15-18°C (60-65°F). Cool room = better sleep.</p>
+                        <p><strong>✅ Dark Room:</strong> Pitch black darkness. Use blackout curtains if needed.</p>
+                        <p><strong>✅ Consistent Schedule:</strong> Same bedtime, same wake time (even weekends). Your body loves routine!</p>
+                    </div>
+                    
+                    <h3>🥗 Supplements That Help</h3>
+                    <div style="margin-bottom: 20px;">
+                        <p><strong>Magnesium (Glycinate or Citrate):</strong> 150-200mg 30-45 min before bed. Calms nervous system.</p>
+                        <p><strong>Note on Melatonin:</strong> Recent research shows melatonin may not help sleep problems. Consult a sleep coach before use.</p>
+                    </div>
+                    
+                    <h3>💤 Sleep Duration Guidelines</h3>
+                    <div style="background: #e8eae2; padding: 15px; border-radius: 10px;">
+                        <p><strong>Target: 7-9 hours per night</strong></p>
+                        <p>Less than 6 hours = harmful to body</p>
+                        <p>7-9 hours = optimal for adults</p>
+                        <p>More than 9 hours = may indicate other issues</p>
+                    </div>
+                </div>
+
+                    <div id="overthinkers" class="tab-content">
+                <h2>🧠 For Overthinkers - Deep Sleep Guide</h2>
+                <div class="info-box">
+                    💡 Racing thoughts keeping you awake? This section is designed specifically for you. Use these tools daily to calm your mind.
+                </div>
+
+                <h3>🧠 Overthinker's Sleep Checklist</h3>
+                <div class="hygiene-checklist">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker1">
+                        <label for="overthinker1">I had my "worry time" (30 min) during the day</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker2">
+                        <label for="overthinker2">I wrote down my thoughts/worries in journal</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker3">
+                        <label for="overthinker3">I made a "tomorrow's plan" list before bed</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker4">
+                        <label for="overthinker4">I did 10-15 min of meditation/body scan</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker5">
+                        <label for="overthinker5">I used the 4-7-8 breathing technique</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker6">
+                        <label for="overthinker6">I repeated my sleep affirmation 10x</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker7">
+                        <label for="overthinker7">I avoided discussing worries after 7 PM</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker8">
+                        <label for="overthinker8">I did a thought-release visualization</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker9">
+                        <label for="overthinker9">I avoided scrolling/news before bed</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="overthinker10">
+                        <label for="overthinker10">I felt my mind quieter than yesterday</label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="saveOverthinker()">💾 Save</button>
+                </div>
+
+                <h3>🧠 Advanced Tips for Overthinkers</h3>
+
+                <h4>Understanding Your Pattern</h4>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>The "Worry Time" Technique</h4>
+                        <p><strong>How:</strong> Pick 30 minutes during the day (NOT near bedtime) to worry/think about everything. Write it down. When thoughts come at night, say: "I had my worry time. Now is rest time."</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Brain Dump Journal</h4>
+                        <p><strong>How:</strong> 1 hour before bed, write EVERYTHING in your mind. Don't organize it. Just get it out. Your brain knows it's stored - it can let go.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>The "Tomorrow's Plan" Release</h4>
+                        <p><strong>How:</strong> Write: "Tomorrow I will: 1. ... 2. ... 3. ..." This tells your brain the worries are noted and will be handled. Permission to rest granted.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Thought Labeling</h4>
+                        <p><strong>How:</strong> When a thought comes: "Oh, that's the 'future worry' thought again" or "That's the 'what if' story." Name it, don't fight it. It loses power.</p>
+                    </div>
+                </div>
+
+                <h3>🌀 The Overthinking Spiral - How to Break It</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>Spiral: "I can't sleep"</h4>
+                        <p><strong>Break it:</strong> "I'm not asleep YET. My body is resting. Rest is valuable too." Get up for 15 min. Do something boring. Return to bed.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Spiral: "I'm failing sleep"</h4>
+                        <p><strong>Break it:</strong> "Sleep is not something I can fail at. My body knows how. I'm just getting in the way." Accept that you're awake. Acceptance paradoxically helps you sleep.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Spiral: "What if I'm tired tomorrow?"</h4>
+                        <p><strong>Break it:</strong> "I've survived tired days before. My body is resilient. One night doesn't ruin me." This reality check stops catastrophizing.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Spiral: "Why can't I just sleep like normal people?"</h4>
+                        <p><strong>Break it:</strong> "My mind is just more active. That's my gift. I can use it to create, not just to worry. Right now: rest." Reframe your trait.</p>
+                    </div>
+                </div>
+
+                <h3>💭 Powerful Sleep Affirmations for Overthinkers</h3>
+                <p style="margin-bottom: 20px; color: var(--dark);">Repeat these 10x before bed. Say them slowly, feel them:</p>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <p style="font-style: italic; color: var(--primary); line-height: 1.8;">
+                            🌙 "I am safe. My worries are stored safely. I can rest now."<br><br>
+                            🌙 "My mind is powerful. I choose to direct it toward peace."<br><br>
+                            🌙 "Sleep comes naturally to me. I trust my body."<br><br>
+                            🌙 "This moment is already okay. Everything is handled."
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EARLY RISERS TAB -->
+            <div id="earlyrisers" class="tab-content">
+                <h2>🌅 For Early Risers - Fall Back Asleep Guide</h2>
+                <div class="info-box">
+                    💡 Waking at 4-5 AM and can't fall back asleep? This is your guide to peaceful mornings and better sleep cycles.
+                </div>
+
+                <h3>🌅 Early Riser's Sleep Checklist</h3>
+                <div class="hygiene-checklist">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser1">
+                        <label for="earlyriser1">I didn't check my phone when I woke</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser2">
+                        <label for="earlyriser2">I stayed in bed and did body scan meditation</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser3">
+                        <label for="earlyriser3">I used the 4-7-8 breathing to relax</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser4">
+                        <label for="earlyriser4">I kept bedroom dark and cool</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser5">
+                        <label for="earlyriser5">I didn't eat/drink anything when I woke</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser6">
+                        <label for="earlyriser6">I visualized my body sinking into the bed</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser7">
+                        <label for="earlyriser7">I repeated "it's sleeping time" gently</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser8">
+                        <label for="earlyriser8">I got extra magnesium yesterday</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser9">
+                        <label for="earlyriser9">My bedroom temp was cool (15-18°C)</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="earlyriser10">
+                        <label for="earlyriser10">I fell back asleep or felt rested</label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="saveEarlyRiser()">💾 Save</button>
+                </div>
+
+                <h3>🌅 Why You Wake Early - Root Causes</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>Cortisol Surge at 4-5 AM</h4>
+                        <p><strong>What:</strong> Your body naturally wakes during the "cortisol peak" - your system preparing for the day. <strong>Fix:</strong> Melatonin supplement, darker room, cooler temp.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Light Sensitivity</h4>
+                        <p><strong>What:</strong> Even tiny light wakes early risers. <strong>Fix:</strong> Blackout curtains, eye mask, no LEDs visible.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Sleep Cycle Length Variation</h4>
+                        <p><strong>What:</strong> Some people have 90-min cycles, some 110-min. You might naturally wake after 5-6 hours. <strong>Fix:</strong> Go to bed earlier to complete 7-9 hours.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Stress/Anxiety</h4>
+                        <p><strong>What:</strong> Unresolved worries trigger 4 AM wake-ups. <strong>Fix:</strong> Evening worry time, journaling, meditation.</p>
+                    </div>
+                </div>
+
+                <h3>🛏️ The "Fall Back Asleep" Toolkit</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>Body Scan (5-10 min)</h4>
+                        <p>Close eyes. Start at toes. Say "My toes are heavy and relaxed" → feet → calves → thighs... up to head. This pulls your mind away from "why am I awake."</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>The "Cloud Breathing"</h4>
+                        <p>Imagine your breath is a cloud moving slowly. In for 4... hold for 4... out for 4. No counting stories. Just the cloud.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Visualization: The Safe Place</h4>
+                        <p>Go to your safe place in your mind. A beach. A forest. Feel it with all senses. Smell. Temperature. Sounds. Your brain can't think + visualize = mind quiets.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>The "Story Distraction"</h4>
+                        <p>Tell yourself a fictional, boring story (NOT a movie). Example: "I'm walking through a meadow. There are 47 flowers. They are yellow. The yellow is very yellow..." Boring stories bore your brain to sleep.</p>
+                    </div>
+                </div>
+
+                <h3>⏰ The Schedule Fix - Prevention is Best</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>Push Back Bedtime 1 Hour</h4>
+                        <p>If you wake at 5 AM after 6 hours, try bedtime 1 hour LATER. You complete 7 hours right before natural wake. More satisfying sleep.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Morning: Don't Get Up (Yet)</h4>
+                        <p>Stay in bed 15-30 min even if "awake". Do meditation. Sometimes you slip back into deep sleep. Your body learns: bed = sleep, not wake.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Get Bright Light 30 Min AFTER Waking</h4>
+                        <p>If you wake at 5 AM, wait 30 min, then go outside. Bright light now = sets your clock to wake later tomorrow. (Don't use light immediately when you wake.)</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Melatonin at 3 PM (Not Bedtime!)</h4>
+                        <p>Take melatonin in AFTERNOON, not night. This shifts your sleep earlier. You'll wake later. Consult doctor first.</p>
+                    </div>
+                </div>
+
+                <h3>💊 Supplements That Help Early Risers</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>Magnesium Glycinate</h4>
+                        <p>300-400 mg at bedtime. Helps you fall back asleep. Most people are magnesium deficient. Gentle on digestion.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>L-Theanine</h4>
+                        <p>100-200 mg. Calms mind without drowsiness. Helps if you wake with racing thoughts.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Passionflower or Valerian Tea</h4>
+                        <p>Herbal option. Drink if you wake. Helps you settle back down without chemicals.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Melatonin (Low Dose)</h4>
+                        <p>0.5-3 mg. Try taking in afternoon (3 PM) not bedtime. Resets your cycle. Consult doctor.</p>
+                    </div>
+                </div>
+            </div>
+            <div id="challenges" class="tab-content">
+                <h2>🎯 Targeted Help</h2>
+
+                <h3>😴 For people who struggle to fall asleep</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Strategy</th>
+                            <th>How to Do</th>
+                            <th>Effect</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cognitive Preparation</td>
+                            <td>Visualize yourself already sleeping. See your eyes closed, body relaxed.</td>
+                            <td>Helps your mind and body enter sleep mode</td>
+                        </tr>
+                        <tr>
+                            <td>Temperature Drop</td>
+                            <td>Warm shower, then cool room. Body temperature drops naturally.</td>
+                            <td>Signals to your body it's time to sleep</td>
+                        </tr>
+                        <tr>
+                            <td>Reverse Psychology</td>
+                            <td>Stop trying to fall asleep. Tell yourself: "I want to stay awake."</td>
+                            <td>Removes pressure, sleep follows more naturally</td>
+                        </tr>
+                        <tr>
+                            <td>Autogenic Training</td>
+                            <td>Repeat: "My arms are heavy and warm" - scan your body.</td>
+                            <td>Deep relaxation, mind becomes quiet</td>
+                        </tr>
+                        <tr>
+                            <td>Silent Meditation</td>
+                            <td>20 minutes of silence before bed. No music, no input.</td>
+                            <td>Mind slows down, becomes calmer</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>👁️ For people who wake up during the night</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cause</th>
+                            <th>Solution</th>
+                            <th>Timeline</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Uneven Temperature</td>
+                            <td>Replace heavy blanket, open window, wear lighter clothes.</td>
+                            <td>Next night</td>
+                        </tr>
+                        <tr>
+                            <td>Need to use restroom</td>
+                            <td>Less drinking after 7 PM. Check kidney health.</td>
+                            <td>Try for 1 week</td>
+                        </tr>
+                        <tr>
+                            <td>Noise in house</td>
+                            <td>Earplugs, white noise, soundproof window.</td>
+                            <td>Immediately</td>
+                        </tr>
+                        <tr>
+                            <td>Stress Peak</td>
+                            <td>Journal previous day, meditation, no stimulants before bed.</td>
+                            <td>1-3 weeks</td>
+                        </tr>
+                        <tr>
+                            <td>Hormone Fluctuations</td>
+                            <td>Magnesium supplement, yoga, calmer evening routine.</td>
+                            <td>4-6 weeks</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>🧠 For Overthinkers (Cognitive Insomnia)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Thought Pattern</th>
+                            <th>Repeated Strategy</th>
+                            <th>Mantras</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>"I can't sleep"</td>
+                            <td>Acceptance: "I'm awake and that's okay. Resting is also relaxing."</td>
+                            <td>"This moment will pass"</td>
+                        </tr>
+                        <tr>
+                            <td>"What if I'm tired tomorrow?"</td>
+                            <td>Check facts: "I've worked without full sleep before."</td>
+                            <td>"My body knows what it needs"</td>
+                        </tr>
+                        <tr>
+                            <td>"I must try harder to sleep"</td>
+                            <td>Paradoxical intention: Stop trying. Get up and read/write.</td>
+                            <td>"Letting go feels better"</td>
+                        </tr>
+                        <tr>
+                            <td>"What if... (Catastrophic thinking)"</td>
+                            <td>Reality check: "What's the worst that could happen? Can I handle it?"</td>
+                            <td>"I am stronger than my thoughts"</td>
+                        </tr>
+                        <tr>
+                            <td>Ruminating about problems</td>
+                            <td>Thought journal during the day. Bed = thought-free zone.</td>
+                            <td>"Tomorrow I plan this. Today I rest."</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    💚 Remember: Sleep is a biological process. Focusing less on perfect sleep helps more than trying harder.
+                </div>
+            </div>
+
+            <!-- DREAMS TAB -->
+            <div id="dreams" class="tab-content">
+                <h2>✍️ Dream Journal</h2>
+                <div class="info-box">
+                    🌙 Write down dreams immediately after waking up. Even fragments help awaken your consciousness.
+                </div>
+
+                <div class="dream-entry">
+                    <h3>Today's Dream</h3>
+                    
+                    <div class="form-group">
+                        <label>Dream Description</label>
+                        <textarea id="dreamDescription" placeholder="Write your dream here. What did you see? What did you feel? Who was there?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dream Scenario (What Happened)</label>
+                        <textarea id="dreamScenario" placeholder="The story of the dream. What was the plot?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Emotions in the Dream</label>
+                        <input type="text" id="dreamEmotions" placeholder="Fear, joy, wonder, confusion...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dream Rating (1-10)</label>
+                        <input type="number" id="dreamRating" min="1" max="10" placeholder="1 = nightmare, 10 = magical">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Possible Meaning/Wisdom</label>
+                        <textarea id="dreamMeaning" placeholder="What do you think this dream is telling you? What message is in it?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Repeating Symbols or Themes</label>
+                        <input type="text" id="dreamSymbols" placeholder="Do you see the same places, people, or symbols again?">
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="saveDream()">💾 Save Dream</button>
+                    </div>
+                </div>
+
+                <h3>📚 Dream Types & Meanings</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>Lucid Dreams</h4>
+                        <p>You're aware you're dreaming. You can choose what you do. Allows you to experiment and grow.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Recurring Dreams</h4>
+                        <p>Same dream repeatedly. May indicate you're missing a message or something unresolved.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Nightmares</h4>
+                        <p>Can reflect stress, trauma, or deeper fears. Journaling about them helps with processing.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Prophetic Dreams</h4>
+                        <p>Feel like they're happening in the future. Your intuition is sending signals.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GRATITUDE TAB -->
+            <div id="gratitude" class="tab-content">
+                <h2>🙏 Daily Gratitude</h2>
+                <div class="info-box">
+                    ✨ Gratitude before sleep improves sleep quality. This prepares your mind with positive energy.
+                </div>
+
+                <div class="dream-entry">
+                    <h3>Three Things I'm Grateful For Today</h3>
+                    
+                    <div class="form-group">
+                        <label>Gratitude #1</label>
+                        <textarea id="gratitude1" placeholder="Something small or big you're grateful for..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Why Are You Grateful For This?</label>
+                        <textarea id="gratitudeWhy1" placeholder="What makes this special for you?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gratitude #2</label>
+                        <textarea id="gratitude2" placeholder="Something else that felt nice today..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Why Are You Grateful For This?</label>
+                        <textarea id="gratitudeWhy2" placeholder="What makes this special for you?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gratitude #3</label>
+                        <textarea id="gratitude3" placeholder="Close your day with one thing you're happy about..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Why Are You Grateful For This?</label>
+                        <textarea id="gratitudeWhy3" placeholder="What makes this special for you?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎯 Intention for Tomorrow</label>
+                        <textarea id="tomorrowIntention" placeholder="What do you want to experience tomorrow with an open heart? What quality do you want to bring?"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="saveGratitude()">💾 Save</button>
+                    </div>
+                </div>
+
+                <h3>💜 The Impact of Gratitude</h3>
+                <p style="margin-bottom: 20px; color: var(--dark); line-height: 1.8;">
+                    Scientific research shows that daily gratitude:
+                </p>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>Restructures the Brain</h4>
+                        <p>Gratitude activates your prefrontal cortex. This helps focus, memory, and emotional regulation.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Stress Reduction</h4>
+                        <p>Reduces cortisol levels. Your body relaxes more deeply.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Better Sleep</h4>
+                        <p>Positive thinking before bed? Your sleep is deeper, more REM sleep.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Mindfulness</h4>
+                        <p>Gratitude brings you to the NOW. Less overthinking, more presence.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update date display
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').textContent = 
+                'Today: ' + now.toLocaleDateString('en-US', options);
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const navTabs = document.querySelectorAll('.nav-tab');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            navTabs.forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Update dashboard displays
+        function updateDashboard() {
+            const score = document.getElementById('sleepScore').value;
+            const hours = document.getElementById('sleepHours').value;
+            const wakeups = document.getElementById('wakeUps').value;
+
+            document.getElementById('scoreDisplay').textContent = score ? score + '/10' : '--';
+            document.getElementById('hoursDisplay').textContent = hours ? hours + 'h' : '--';
+            document.getElementById('wakingsDisplay').textContent = wakeups ? wakeups + 'x' : '--';
+
+            if (score) {
+                document.getElementById('scoreProgress').style.width = (score * 10) + '%';
+            }
+        }
+
+        document.getElementById('sleepScore').addEventListener('input', updateDashboard);
+        document.getElementById('sleepHours').addEventListener('input', updateDashboard);
+        document.getElementById('wakeUps').addEventListener('input', updateDashboard);
+
+        function saveOverthinker() {
+            const data = {};
+            for (let i = 1; i <= 10; i++) {
+                data['overthinker' + i] = document.getElementById('overthinker' + i).checked;
+            }
+            localStorage.setItem('overthinkerData_' + new Date().toISOString().split('T')[0], JSON.stringify(data));
+            showSuccess();
+        }
+
+        function saveEarlyRiser() {
+            const data = {};
+            for (let i = 1; i <= 10; i++) {
+                data['earlyriser' + i] = document.getElementById('earlyriser' + i).checked;
+            }
+            localStorage.setItem('earlyRiserData_' + new Date().toISOString().split('T')[0], JSON.stringify(data));
+            showSuccess();
+        }
+
+        function saveDashboard() {
+            const data = {
+                date: new Date().toLocaleDateString('en-US'),
+                score: document.getElementById('sleepScore').value,
+                hours: document.getElementById('sleepHours').value,
+                wakeups: document.getElementById('wakeUps').value,
+                quality: document.getElementById('sleepQuality').value,
+                notes: document.getElementById('dailyNotes').value
+            };
+            
+            localStorage.setItem('dashboardData_' + new Date().toISOString().split('T')[0], JSON.stringify(data));
+            showSuccess();
+        }
+
+        function saveHygiene() {
+            const hygiene = {};
+            // Daily items
+            for (let i = 1; i <= 16; i++) {
+                hygiene['hygiene' + i] = document.getElementById('hygiene' + i).checked;
+            }
+            // Bedroom items
+            for (let i = 18; i <= 24; i++) {
+                hygiene['hygiene' + i] = document.getElementById('hygiene' + i).checked;
+            }
+            // Evening routine items
+            for (let i = 1; i <= 6; i++) {
+                hygiene['hygiene_evening' + i] = document.getElementById('hygiene_evening' + i).checked;
+            }
+            
+            localStorage.setItem('hygieneData_' + new Date().toISOString().split('T')[0], JSON.stringify(hygiene));
+            showSuccess();
+        }
+
+        function saveDream() {
+            const dreamData = {
+                date: new Date().toLocaleDateString('en-US'),
+                description: document.getElementById('dreamDescription').value,
+                scenario: document.getElementById('dreamScenario').value,
+                emotions: document.getElementById('dreamEmotions').value,
+                rating: document.getElementById('dreamRating').value,
+                meaning: document.getElementById('dreamMeaning').value,
+                symbols: document.getElementById('dreamSymbols').value
+            };
+            
+            localStorage.setItem('dreamData_' + new Date().toISOString().split('T')[0], JSON.stringify(dreamData));
+            showSuccess();
+        }
+
+        function saveGratitude() {
+            const gratitudeData = {
+                date: new Date().toLocaleDateString('en-US'),
+                gratitude1: document.getElementById('gratitude1').value,
+                why1: document.getElementById('gratitudeWhy1').value,
+                gratitude2: document.getElementById('gratitude2').value,
+                why2: document.getElementById('gratitudeWhy2').value,
+                gratitude3: document.getElementById('gratitude3').value,
+                why3: document.getElementById('gratitudeWhy3').value,
+                intention: document.getElementById('tomorrowIntention').value
+            };
+            
+            localStorage.setItem('gratitudeData_' + new Date().toISOString().split('T')[0], JSON.stringify(gratitudeData));
+            showSuccess();
+        }
+
+        function showSuccess() {
+            const msg = document.getElementById('successMessage');
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 3000);
+        }
+
+        function clearData() {
+            if (confirm('Are you sure you want to clear all today\'s data? This cannot be undone.')) {
+                document.getElementById('sleepScore').value = '';
+                document.getElementById('sleepHours').value = '';
+                document.getElementById('wakeUps').value = '';
+                document.getElementById('sleepQuality').value = '';
+                document.getElementById('dailyNotes').value = '';
+                document.getElementById('dreamDescription').value = '';
+                document.getElementById('dreamScenario').value = '';
+                document.getElementById('dreamEmotions').value = '';
+                document.getElementById('dreamRating').value = '';
+                document.getElementById('dreamMeaning').value = '';
+                document.getElementById('dreamSymbols').value = '';
+                document.getElementById('gratitude1').value = '';
+                document.getElementById('gratitudeWhy1').value = '';
+                document.getElementById('gratitude2').value = '';
+                document.getElementById('gratitudeWhy2').value = '';
+                document.getElementById('gratitude3').value = '';
+                document.getElementById('gratitudeWhy3').value = '';
+                document.getElementById('tomorrowIntention').value = '';
+                
+                updateDashboard();
+                showSuccess();
+            }
+        }
+
+        function exportPDF() {
+            const element = document.querySelector('.content');
+            const opt = {
+                margin: 10,
+                filename: 'Sleep_DNA_Tracker_' + new Date().toISOString().split('T')[0] + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+            };
+            
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            updateDate();
+            setInterval(updateDate, 60000); // Update every minute
+        });
+    </script>
+</body>
+</html>
